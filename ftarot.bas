@@ -64,10 +64,10 @@
 320     else
 325       bload "tarot/olduser.txt",$6000
 330       printtext(usersize,user)
-335       repeat
-340       until peek($680)<>0
-345       poke $680,0
-350       k=peek($678)
+335       k=0
+340       repeat
+345         k=inkey()
+350       until k<>0
 355       if (k=89) | (k=121)
 360         msg=peek(user+10)
 365         newuser = 0
@@ -87,11 +87,9 @@
 435       bload "tarot/viewoldspread.txt",$6000
 440       printtext(usersize,user)
 445       repeat
-450         repeat
-455         until peek($680)<>0
-460         keypress=peek($678):poke $680,0
-465       until (keypress=asc("y")) | (keypress=asc("n"))
-470       if keypress=asc("y")
+450         keypress=inkey()
+455       until (keypress=78)|(keypress=89)|(keypress=110)|(keypress=121)
+470       if (keypress=89) | (keypress=121)
 475         oldcards(user, sp)
 480         viewdes(1)
 485         clearspread()
@@ -113,8 +111,8 @@
 565       keypress=0:n=0
 570       while keypress<>13
 575         repeat
-580         until peek($680)<>0
-585         keypress=peek($678):poke $680,0
+580           keypress=inkey()
+585         until keypress<>0
 590         if keypress=8
 595           n=n-1
 600           if n<0 then n=0      
@@ -160,8 +158,8 @@
 800       cursorpos(43,57)
 805       print spread$(2+sp)
 810       repeat
-815       until peek($680)<>0
-820       keypress=peek($678):poke $680,0
+815         keypress=inkey()
+820       until keypress<>0
 825       if keypress=6
 830         sp=sp+3
 835         if sp>9 then sp=0
@@ -235,11 +233,11 @@
 1175  print chr$(128+7);"'Q' to quit, anything else for new reading";  
 1180  
 1185  repeat
-1190  until peek($680)<>0
-1195  keypress=peek($678):poke $680,0
+1190    keypress=inkey()
+1195  until keypress<>0
 1200  
 1205  cls
-1210  until keypress=asc("q")
+1210  until (keypress=81) | (keypress=113)
 1215  
 1220  bitmap off:poke $d000,1
 1225  cursor on
@@ -253,11 +251,9 @@
 1265    cursorpos(59,28)
 1270    print chr$(128+7);"Press space to continue";
 1275    repeat
-1280      repeat
-1285      q=random(78)
-1290      until peek($680)<>0
-1295      poke $680,0
-1300    until peek($678)=32
+1280      q=random(78)
+1285      keypress=inkey()
+1300    until keypress=32
 1305    cursorpos(59,28)
 1310    print "                        ";
 1315    cursorpos(0,0)
@@ -422,7 +418,7 @@
 2110  endproc
 2115  
 2120  ' view the descriptions of the cards
-2125  proc viewdes(cd)
+2125  proc viewdes(cardnum)
 2130    ' press through descriptions
 2135   
 2140    cursorpos(59,20)
@@ -430,34 +426,34 @@
 2150    repeat
 2155  
 2160      
-2165      if cd=1 
+2165      if cardnum=1
 2170        cursorpos(43,9):print chr$(128+15);spread$(sp)
 2175        cursorpos(43,33):print chr$(128+4);spread$(sp+1)
 2180        cursorpos(43,57):print chr$(128+4);spread$(sp+2)
 2185      endif
-2190      if cd=2
+2190      if cardnum=2
 2195        cursorpos(43,9):print chr$(128+4);spread$(sp)
 2200        cursorpos(43,33):print chr$(128+15);spread$(sp+1)
 2205        cursorpos(43,57):print chr$(128+4);spread$(sp+2)
 2210      endif
-2215      if cd=3
+2215      if cardnum=3
 2220        cursorpos(43,9):print chr$(128+4);spread$(sp)
 2225        cursorpos(43,33):print chr$(128+4);spread$(sp+1)
 2230        cursorpos(43,57):print chr$(128+15);spread$(sp+2)
 2235      endif
 2240    
-2245      card$="tarot/"+deck$(cd)
+2245      card$="tarot/"+deck$(cardnum)
 2250      loadtxt(card$)
 2255      printtext(0,0)
 2260      
 2265      repeat
-2270      until peek($680)<>0
-2275      keypress=peek($678):poke $680,0
+2270        keypress=inkey()
+2275      until keypress<>0
 2280      if keypress=6
-2285        cd=cd+1:if cd>3 then cd=1
+2285        cardnum=cardnum+1:if cardnum>3 then cardnum=1
 2290      endif
 2295      if keypress=2
-2300        cd=cd-1:if cd<1 then cd=3
+2300        cardnum=cardnum-1:if cardnum<1 then cardnum=3
 2305      endif
 2310      
 2315    until keypress=13
